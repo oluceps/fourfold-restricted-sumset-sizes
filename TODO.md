@@ -15,6 +15,4 @@
 - [x] Determine the exact spectrum for every positive prescribed block length. Use the finite starting cases through 17 outliers, finite pure fourth-order deficits, and an elementary construction for unbounded tag budgets.
 - [x] Verify the conditional spectrum transfer and the separated-union identities in Lean. Replay the finite certificates with exact integer computation.
 
-## Formalization remaining
-
-- [ ] Formalize the finite certificate checks, the long-block starting arguments, and the large-budget deficit construction to discharge the two hypotheses of `block_spectrum_total` in Lean.
+- [x] Discharge both spectrum-transfer hypotheses in Lean with kernel-checked short-block and deficit certificates, the long-block starting arguments, and the paired-row construction for unbounded budgets.

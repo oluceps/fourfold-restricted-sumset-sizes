@@ -8,7 +8,7 @@ $$
 [4k-15,U_r(m)]\cap\mathbb Z,\qquad U_r(m)=\sum_{j=0}^{\min(4,m)}\binom r{4-j}\bigl(j(m-j)+1\bigr).
 $$
 
-Thus every positive block length in the domain works. For $m=3$, the upper endpoint is $\binom k4$, so every size in the unrestricted spectrum has a witness containing three prescribed consecutive integers, for every $k\ge4$. The proof uses finite certificates for the starting cases, sets whose restricted counts fall short only at order four, and induction at fixed $k$. Lean verifies the separated union and the transfer from the starting cases and deficit gadgets. The remaining parts use exact finite computation and a paper argument. [Full proof and verification scope](thresholds.md) · [Lean transfer](Fourfold/Threshold.lean)
+Thus every positive block length in the domain works. For $m=3$, the upper endpoint is $\binom k4$, so every size in the unrestricted spectrum has a witness containing three prescribed consecutive integers, for every $k\ge4$. `Fourfold.consecutive_spectrum_exact` proves the full result in Lean. The kernel checks the finite certificates and the induction covering all remaining parameters. [Full proof](thresholds.md) · [Lean theorems](Fourfold/ExactSpectrum.lean)
 
 For $m\ge4$, the cap is the polynomial treated in the earlier parameterized proof. For $r\ge5$, that proof fills the spectrum under $m\ge\binom r2+3$ in Lean or $m\ge3r+6$ on paper. These results supply the long-block starting cases for the general proof. [Earlier proof](outliers.md) · [Lean long-block spectrum](Fourfold/Outliers.lean)
 
@@ -50,13 +50,20 @@ An interval with three negative points furnishes a simpler design principle. At 
 The project pins Lean and Mathlib to `v4.36.0`. Lake resolves the dependencies in `lake-manifest.json`. The first command downloads cached Mathlib build artifacts for the imports used by this project.
 
 ```bash
-lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Finset.Max Mathlib.Data.Finset.Powerset Mathlib.Data.Int.Interval
-lake build
-for source in Fourfold/*.lean; do
-  module=${source##*/}
-  lake env leanchecker -v "Fourfold.${module%.lean}" || exit 1
+mapfile -t imports < <(rg --no-filename -o 'Mathlib\.[A-Za-z0-9_.]+' Fourfold -g '*.lean' | sort -u)
+lake exe cache get "${imports[@]}"
+for part in Fourfold/Certificates/SmallBlockPart*.lean; do
+  lake build "$part" || exit 1
 done
-printf 'import Fourfold\n#print axioms Fourfold.consecutive_spectrum_total\n' | lake env lean --stdin
+for r in {1..17}; do
+  lake build "Fourfold.Certificates.SmallBlockRows$r" || exit 1
+done
+lake build
+while IFS= read -r source; do
+  module=${source%.lean}
+  lake env leanchecker -v "${module//\//.}" || exit 1
+done < <(rg --files Fourfold -g '*.lean' | sort)
+printf 'import Fourfold\n#print axioms Fourfold.consecutive_spectrum_exact\n' | lake env lean --stdin
 python3 analyze.py
 python3 check_outliers.py
 python3 check_short_blocks.py
@@ -64,7 +71,7 @@ python3 check_short_blocks.py --extended
 python3 check_deficits.py
 ```
 
-The loop replays every proof module in its own checker process. On the verification machine, an earlier prefix-wide `leanchecker -v Fourfold` invocation exited with signal 11. Each individual replay passed. The spectrum transfer uses `propext`, `Classical.choice`, and `Quot.sound`. The Python scripts use only the standard library. The two short-block runs check 505 rows, and `check_deficits.py` checks all 483 deficit profiles and coverage for every tag budget from 17 through 2047. `check_outliers.py` independently enumerates four-element subsets for selected examples of the paper-only linear condition, including cases with two active groups. `analyze.py` checks each saved certificate by direct enumeration, compares the recomputed parent profiles with the committed CSV, and checks selected sizes of the lengthened parent, the lower-range construction, and the tunable upper-range construction. `python3 analyze.py --write` regenerates the CSV. For each parent, put $X=S_4(A)$ and $Y=S_3(A)$. The multiplicity of $u$ among the differences $x-y$, with $(x,y)\in X\times Y$, equals $|X\cap(u+Y)|$. Thus a legal $u$ realizes $|X|+|Y|$ minus that multiplicity. Outside the finite difference set the multiplicity is zero, and one sufficiently large $u$ covers this case in both insertion modes. The script additionally enumerates four-element subsets of an extended set for every reported parent, size, and mode. This accounts for all integer insertions without a cutoff on $u$.
+Building the certificate modules in sequence limits peak memory. The checker loop replays each module in its own process. The complete theorem uses `propext`, `Classical.choice`, and `Quot.sound`. Lean checks 856 short-block layers and 483 pure fourth-order deficit profiles. `python3 Fourfold/Certificates/SmallBlockGenerate.py --write {1..17}` regenerates the short-block witness data. The Python scripts use only the standard library. The two short-block runs independently check 505 rows, and `check_deficits.py` checks the deficit profiles and coverage for every tag budget from 17 through 2047. `check_outliers.py` independently enumerates four-element subsets for selected examples of the paper-only linear condition, including cases with two active groups. `analyze.py` checks each saved certificate by direct enumeration, compares the recomputed parent profiles with the committed CSV, and checks selected sizes of the lengthened parent, the lower-range construction, and the tunable upper-range construction. `python3 analyze.py --write` regenerates the CSV. For each parent, put $X=S_4(A)$ and $Y=S_3(A)$. The multiplicity of $u$ among the differences $x-y$, with $(x,y)\in X\times Y$, equals $|X\cap(u+Y)|$. Thus a legal $u$ realizes $|X|+|Y|$ minus that multiplicity. Outside the finite difference set the multiplicity is zero, and one sufficiently large $u$ covers this case in both insertion modes. The script additionally enumerates four-element subsets of an extended set for every reported parent, size, and mode. This accounts for all integer insertions without a cutoff on $u$.
 
 The source witness table is copied byte for byte from Git blob `1d4c5393ae05fc1716190ee3b8e7ca0fa0fe5a07` of the original project. The 302-row table preserves the earlier experiment. Each row starts with $h,k,|S_h|$, followed by the set elements. The Lean definitions and parts of the elementary interval and lower-bound proofs build on the earlier triple-sum project. AI assisted with the research, formalization, verification, and writing. [Source table](data/source_witnesses.txt) · [Upstream license](data/LICENSE) · [302 certificates](data/k11_fourfold.txt) · [Original project](https://github.com/oluceps/restricted-triple-sumset-spectrum-over-z)
 

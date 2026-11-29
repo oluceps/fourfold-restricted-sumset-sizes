@@ -1,6 +1,8 @@
-import Fourfold.Bounds
-import Fourfold.Cap
-import Fourfold.Deficit
+module
+
+public import Fourfold.Bounds
+public import Fourfold.Cap
+public import Fourfold.Deficit
 
 /-!
 # Threshold transfer for restricted four-sum spectra
@@ -9,6 +11,8 @@ import Fourfold.Deficit
 gadgets from 17 tags onwards. Its upper endpoint `weight r (block m)` uses the actual
 restricted-sum cardinalities, including those of blocks of length one, two, and three.
 -/
+
+public section
 
 namespace Fourfold
 
@@ -24,13 +28,13 @@ private theorem weightStep_sub_one (q : ℕ) : weightStep q - 1 = ((q + 1).choos
   omega
 
 /-- Existence through the physical cap for at most 17 outliers and at least four points. -/
-def SmallBlockSpectra : Prop :=
+@[expose] def SmallBlockSpectra : Prop :=
   ∀ (m r t : ℕ), 1 ≤ m → r ≤ 17 → 4 ≤ m + r →
     4*(m + r) - 15 ≤ t → (t : ℤ) ≤ weight r (block m) →
     ∃ A : Finset ℤ, A.card = m + r ∧ block m ⊆ A ∧ (sums 4 A).card = t
 
 /-- A pure order-four deficit gadget for each required tag count and deficit. -/
-def PureFourDeficitThreshold : Prop :=
+@[expose] def PureFourDeficitThreshold : Prop :=
   ∀ (q : ℕ), 17 ≤ q → ∀ (d : ℤ), 0 ≤ d → d ≤ ((q + 1).choose 2 : ℤ) →
     ∃ G : Finset ℤ, G.card = q ∧ PureFourDeficit G d
 

@@ -82,6 +82,28 @@ theorem exists_separatedUnion_add_deficits (L : ℤ) {G₁ G₂ : Finset ℤ} {d
       h₁.card_sums_lt_four 3 (by decide), h₁.card_sums_four]
     omega
 
+/-- Separated singletons give a maximal profile at every order. -/
+theorem exists_pureFourDeficit_zero (q : ℕ) :
+    ∃ G : Finset ℤ, G.card = q ∧ PureFourDeficit G 0 := by
+  obtain ⟨G, _, hc, _, hs⟩ := exists_padded_profile (∅ : Finset ℤ) (by simp) q
+  have he (j : ℕ) : ((sums j (∅ : Finset ℤ)).card : ℤ) = ((0 : ℕ).choose j : ℤ) := by
+    cases j with
+    | zero => simp [card_sums_zero]
+    | succ j => simp [sums]
+  simp only [card_empty, zero_add] at hc
+  simp only [he, profile_choose, zero_add] at hs
+  refine ⟨G, hc, ⟨fun j _ => ?_, ?_⟩⟩
+  · exact Int.ofNat_inj.mp (hc ▸ hs j)
+  · simpa only [hc, sub_zero] using hs 4
+
+/-- Adding separated singletons increases the point budget while preserving the deficit. -/
+theorem exists_pureFourDeficit_pad {G : Finset ℤ} {d : ℤ} {q : ℕ}
+    (h : PureFourDeficit G d) (hq : G.card ≤ q) :
+    ∃ C : Finset ℤ, C.card = q ∧ PureFourDeficit C d := by
+  obtain ⟨P, hP, hp⟩ := exists_pureFourDeficit_zero (q - G.card)
+  obtain ⟨M, N, _, _, hc, hdef⟩ := exists_separatedUnion_add_deficits 0 h hp
+  exact ⟨separatedUnion G P M N, by omega, by simpa only [add_zero] using hdef⟩
+
 /-- A single affine extension realizes the exact deficit from the binomial profile at every order.
 In order four, the deficit in order three of `G` is multiplied by `B.card`. -/
 theorem exists_separatedUnion_profile_deficit (B G : Finset ℤ) (L : ℤ) :

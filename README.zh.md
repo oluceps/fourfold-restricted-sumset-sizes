@@ -8,7 +8,7 @@ $$
 [4k-15,U_r(m)]\cap\mathbb Z,\qquad U_r(m)=\sum_{j=0}^{\min(4,m)}\binom r{4-j}\bigl(j(m-j)+1\bigr).
 $$
 
-每个正块长都无缺口。在 $k\ge4$ 的范围内，固定 $r$ 时最短块长是 $\max(1,4-r)$，因此从 $r=3$ 起最短块长就是 1。当 $m=3$ 时，上界等于 $\binom k4$，所以对每个 $k\ge4$，完整的四元和集谱都能用包含 $[0,2]$ 的见证实现。Lean 验证了分离集合的计数公式，以及从起始情形和四阶损失构造推出完整谱的归纳。起始情形和有限预算用 Python 的整数运算复核，无限预算由纸面证明处理。[完整证明](thresholds.md) · [Lean 定理](Fourfold/Threshold.lean)
+每个正块长都无缺口。在 $k\ge4$ 的范围内，固定 $r$ 时最短块长是 $\max(1,4-r)$，因此从 $r=3$ 起最短块长就是 1。当 $m=3$ 时，上界等于 $\binom k4$，所以对每个 $k\ge4$，完整的四元和集谱都能用包含 $[0,2]$ 的见证实现。Lean 定理 `Fourfold.consecutive_spectrum_exact` 直接给出完整谱。有限起始情形、所有预算的四阶损失构造，以及将它们接起来的归纳均由内核检查。[完整证明](thresholds.md) · [Lean 定理](Fourfold/ExactSpectrum.lean)
 
 先前的二次和线性充分条件用于证明起始情形中的长块。给定总点数 $k$ 和目标大小 $t$，允许的最长连续块等于满足 $t\le U_{k-m}(m)$ 的最大 $m$。[早期证明](outliers.md)
 
@@ -47,4 +47,4 @@ Wang 定理 1.8 的取等例 $[0,k-2]\cup\{L\}$ 已覆盖 $[4k-15,7k-30]$，且�
 
 ## 复核
 
-项目使用 Lean 和 Mathlib `v4.36.0`。运行 `lake build` 后，可按英文版的命令逐模块重放 `leanchecker`。归纳定理的公理依赖为 `propext`、`Classical.choice`、`Quot.sound`。运行 `python3 check_short_blocks.py` 和 `python3 check_short_blocks.py --extended` 可复核 505 行起始情形，`python3 check_deficits.py` 可复核有限预算的损失构造。研究、形式化和文档编写使用了 AI 辅助。[英文说明](README.md)
+项目使用 Lean 和 Mathlib `v4.36.0`。英文版给出按顺序构建证书和逐模块重放 `leanchecker` 的命令。完整定理的公理依赖为 `propext`、`Classical.choice`、`Quot.sound`。Lean 的短块检查覆盖 856 个参数组合，原有两次 Python 短块检查独立覆盖其中的主要情形。`python3 check_deficits.py` 可从原始数据独立复核有限预算的损失构造。研究、形式化和文档编写使用了 AI 辅助。[英文说明](README.md)
