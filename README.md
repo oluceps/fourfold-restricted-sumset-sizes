@@ -1,14 +1,20 @@
-# One-point extensions of the 302 four-fold witnesses
+# The restricted four-fold sumset spectrum for an interval and four extra points
 
 [简体中文](README.zh.md)
 
-For a finite integer set $A$, let $S_j(A)$ be its set of sums of $j$ distinct elements. Starting from 303 ten-element parents, the original search retained one eleven-element witness for each four-fold cardinality from 29 to 330. This analysis recovers the parent of every saved witness, enumerates the full extension spectrum of every parent, and tests which features persist as the parent size grows.
+For a finite integer set $A$, let $S_j(A)$ be the set of sums of $j$ distinct elements. For every $k\ge11$, the possible values of $|S_4(A)|$ among $k$-element sets containing $k-4$ consecutive integers are exactly
 
-The strongest parent in the sample realizes 85 consecutive values. Requiring the added point to be the new maximum changes the winner. Its consecutive block gives an explicit family for every parent size $n\ge24$. A second construction, an interval with three negative points, improves the best single-parent right-extension run at $n=10$ and yields a uniform lower portion of the four-fold spectrum for every child size $k\ge11$. [Parametric constructions and proofs](families.md)
+$$
+[4k-15,\,32k-192]\cap\mathbb Z.
+$$
+
+The left endpoint is attained by a consecutive set. The upper bound counts four-element subsets according to which of the four extra points they use. To fill the interval, one construction realizes the lower range by moving three negative points. A second realizes the upper range by making two classes of four-sums overlap in any chosen number of values from zero to seven. The Lean theorem `Fourfold.fourfold_consecutive_spectrum` proves both directions. [Proof](spectrum.md) · [Lean statement](Fourfold/Spectrum.lean)
+
+At $k=11$, requiring $[0,6]\subseteq A$ gives the complete spectrum $[29,160]$. The finite search over arbitrary eleven-point sets produced witnesses for every size from 29 through 330. This difference illustrates the role of the consecutive block. For general $k$, the theorem supplies a guaranteed interval in the unrestricted spectrum. Its upper endpoint is sharp for the class containing the prescribed block. [Explicit witnesses for the structured case](Fourfold/BlockSeven.lean) · [Unrestricted finite certificates](data/k11_fourfold.txt)
 
 ## Which parents contribute the longest runs?
 
-All 302 saved sets have exactly one ten-point subset in the input pool. They use 28 of the 303 parents. The largest contribution to the saved file is 50 consecutive targets, $256,\ldots,305$, from $\{-310,-182,6,38,77,120,151,163,170,347\}$. The other two most frequently used parents account for 47 targets each. Keeping a single witness per target obscures other parents that realize the same values.
+The original search started from 303 ten-element sets (the parents) and kept one eleven-point witness for each four-fold size from 29 to 330. All 302 saved sets have exactly one ten-point subset in the input pool. They use 28 of the 303 parents. The largest contribution to the saved file is 50 consecutive targets, $256,\ldots,305$, from $\{-310,-182,6,38,77,120,151,163,170,347\}$. The other two most frequently used parents account for 47 targets each. Keeping a single witness per target obscures other parents that realize the same values.
 
 | Parents and allowed insertion | Parent $A$ | Longest interval | Length | Saved rows from $A$ |
 | --- | --- | ---: | ---: | ---: |
@@ -25,16 +31,29 @@ The unrestricted winner has 53 disjoint intervals of triple sums and 51 of four-
 
 The right-extension winner gives a different outcome. Translate it by $-2$ and lengthen its middle block $[18,20]$, shifting the five points to its right by the same amount. For every $n\ge24$ the resulting $n$-point parent has **exact** right-extension spectrum $[4n+50,7n+84]$. For instance, $n=20$ still has a gap at 207, while $n=24$ gives the entire interval $[146,252]$. The proof uses a long initial interval in the triple sums, even though both sumsets have gaps near their upper ends. [Proof and small-size exceptions](families.md#lengthening-the-observed-parent)
 
-An interval with three negative points furnishes a simpler design principle. At $n=10$ the single parent $\{-38,-17,-6,0,1,2,3,4,5,6\}$ realizes $[84,145]$ by right extensions alone, containing the sample winner's $[87,142]$. Moving its three negative points from the consecutive starting configuration gives a family whose right-extension intervals overlap. For every $k\ge11$, the resulting $k$-element sets realize **every** four-fold cardinality from $4k-15$ through $26k-141$. This lower portion grows linearly with $k$; the full upper endpoint is $\binom{k}{4}$. The proof proceeds separately for each $k$ and does not establish closure of the eleven-point witnesses under further extensions. [Proof of the uniform interval](families.md#three-negative-points)
+An interval with three negative points furnishes a simpler design principle. At $n=10$ the single parent $\{-38,-17,-6,0,1,2,3,4,5,6\}$ realizes $[84,145]$ by right extensions alone, containing the sample winner's $[87,142]$. Moving its three negative points from the consecutive starting configuration gives a family whose right-extension intervals overlap. For every $k\ge11$, the resulting $k$-element sets realize **every** four-fold cardinality from $4k-15$ through $26k-141$. The upper-range construction overlaps this interval and extends it to the structural maximum $32k-192$. [Lower range](families.md#three-negative-points) · [Upper range](spectrum.md#realizing-each-deficit-from-zero-to-seven)
 
 ## Reproduction and scope
 
+The project pins Lean and Mathlib to `v4.36.0`. Lake resolves the dependencies in `lake-manifest.json`. The first command downloads cached Mathlib build artifacts for the imports used by this project.
+
 ```bash
+lake exe cache get Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Finset.Max Mathlib.Data.Finset.Powerset Mathlib.Data.Int.Interval
+lake build
+for source in Fourfold/*.lean; do
+  module=${source##*/}
+  lake env leanchecker -v "Fourfold.${module%.lean}" || exit 1
+done
+printf 'import Fourfold\n#print axioms Fourfold.fourfold_consecutive_spectrum\n' | lake env lean --stdin
 python3 analyze.py
 ```
 
-The script needs only Python's standard library. It checks each saved certificate by direct enumeration, compares the recomputed parent profiles with the committed CSV, and checks selected sizes against the two parametric constructions. `python3 analyze.py --write` regenerates the CSV. For each parent, put $X=S_4(A)$ and $Y=S_3(A)$. The multiplicity of $u$ among the differences $x-y$, with $(x,y)\in X\times Y$, equals $|X\cap(u+Y)|$. Thus a legal $u$ realizes $|X|+|Y|$ minus that multiplicity. Outside the finite difference set the multiplicity is zero, and one sufficiently large $u$ covers this case in both insertion modes. The script additionally enumerates four-element subsets of an extended set for every reported parent, size, and mode. This accounts for all integer insertions without a cutoff on $u$.
+`Fourfold` imports the full spectrum, the exact right-extension spectrum of the lengthened parent, and the explicit eleven-point witnesses. A clean build compiled all 16 project modules. The loop replays each of the 15 proof modules in its own checker process. On the verification machine, a single prefix-wide `leanchecker -v Fourfold` invocation exited with signal 11. Each individual replay passed. The axiom report for the main theorem lists `propext`, `Classical.choice`, and `Quot.sound`. The Python script uses only the standard library. It checks each saved certificate by direct enumeration, compares the recomputed parent profiles with the committed CSV, and checks selected sizes of the lengthened parent, the lower-range construction, and the tunable upper-range construction. `python3 analyze.py --write` regenerates the CSV. For each parent, put $X=S_4(A)$ and $Y=S_3(A)$. The multiplicity of $u$ among the differences $x-y$, with $(x,y)\in X\times Y$, equals $|X\cap(u+Y)|$. Thus a legal $u$ realizes $|X|+|Y|$ minus that multiplicity. Outside the finite difference set the multiplicity is zero, and one sufficiently large $u$ covers this case in both insertion modes. The script additionally enumerates four-element subsets of an extended set for every reported parent, size, and mode. This accounts for all integer insertions without a cutoff on $u$.
 
-The source witness table is copied byte for byte from Git blob `1d4c5393ae05fc1716190ee3b8e7ca0fa0fe5a07` of the original project. The 302-row table preserves the earlier experiment. Each row starts with $h,k,|S_h|$, followed by the set elements. The general statements here have paper proofs and finite consistency checks. The original Lean theorem concerns triples. AI assisted with this analysis and its proofs. [Source table](data/source_witnesses.txt) · [Upstream license](data/LICENSE) · [302 certificates](data/k11_fourfold.txt) · [Original project](https://github.com/oluceps/restricted-triple-sumset-spectrum-over-z)
+The source witness table is copied byte for byte from Git blob `1d4c5393ae05fc1716190ee3b8e7ca0fa0fe5a07` of the original project. The 302-row table preserves the earlier experiment. Each row starts with $h,k,|S_h|$, followed by the set elements. The Lean definitions and parts of the elementary interval and lower-bound proofs build on the earlier triple-sum project. AI assisted with the research, formalization, verification, and writing. [Source table](data/source_witnesses.txt) · [Upstream license](data/LICENSE) · [302 certificates](data/k11_fourfold.txt) · [Original project](https://github.com/oluceps/restricted-triple-sumset-spectrum-over-z)
 
-The Knowledge Sense preprint also treats intervals of small and large four-fold cardinalities, with explicit hypotheses in Propositions 4.7 and 4.11. This investigation measures what the specified parents and constructions achieve. Priority or optimality among four-fold constructions has not been established. [Preprint, §4](https://github.com/KnowledgeSense/math/blob/b95a52a54597e8b01c1a28486f2a9b29a3a54c58/preprints/Ordinary-and-Restricted-Sumset-Sizes-Beyond-a-Polynomial-Threshold-October-12-2026/article.pdf)
+## Prior work
+
+Nathanson’s Problem 5 asks which restricted sumset sizes occur without a consecutive-block condition. Bhanja and Pandey studied an interval and one extra point. In the sharpness example for Wang’s Theorem 1.8, the sets $[0,k-2]\cup\{L\}$ with $k-1\le L\le4k-16$ already realize every four-fold size from $4k-15$ through $7k-30$. Those witnesses contain $k-1$ consecutive integers. [Nathanson, Problem 5](https://arxiv.org/html/2411.02365v5#Thmproblem5) · [Bhanja–Pandey, zbMATH](https://api.zbmath.org/v1/document/7056019) · [Wang, Theorem 1.8](https://arxiv.org/html/2610.25073v1#Thmthm8)
+
+Lemma 4.5 of the Knowledge Sense preprint gives the one-step estimate for an interval with one moving point that also underlies our upper-range argument. The preprint claims the unrestricted four-fold interval for $k\ge8^{80}$ and uses different witness conditions in Propositions 4.7 and 4.11. A targeted check of arXiv, zbMATH, Crossref, and public source archives on 29 November 2026 found no earlier theorem giving every size through $32k-192$ with $k-4$ consecutive integers for every $k\ge11$. This assessment is limited to the sources checked. [Pinned preprint, §4](https://github.com/KnowledgeSense/math/blob/b95a52a54597e8b01c1a28486f2a9b29a3a54c58/preprints/Ordinary-and-Restricted-Sumset-Sizes-Beyond-a-Polynomial-Threshold-October-12-2026/article.pdf)

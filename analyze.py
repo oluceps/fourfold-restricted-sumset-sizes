@@ -147,6 +147,28 @@ def check_three_negative_points():
         print(f'three negative points n={n:2d}   full path includes [{4*n-11}, {26*n-115}]')
 
 
+def check_upper_band():
+    for m in (7, 8, 12, 20):
+        block = tuple(range(m))
+        x = 100 * (4*m + 1)
+        y = 3*x
+        targets = set()
+        for v in range(m, 4*m - 8):
+            base = (*block, v)
+            pairs, triples, fours = (restricted_sums(base, j) for j in (2, 3, 4))
+            baseline = len(fours) + 3*len(triples) + 3*len(pairs) + len(base)
+            for deficit in range(8):
+                shift = v + m - 3 - deficit
+                z = x + y + shift
+                points = (*base, x, y, z)
+                assert len(set(points)) == m + 4
+                count = len(restricted_sums(points, 4))
+                assert count == baseline - deficit
+                targets.add(count)
+        assert targets == set(range(20*m - 35, 32*m - 63))
+        print(f'upper construction k={m+4:2d}   [{min(targets)}, {max(targets)}]')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true', help='regenerate parent_profiles.csv')
@@ -175,6 +197,7 @@ def main():
     check_repeated_winner(tuple(map(int, records[0]['parent'].split())))
     check_family()
     check_three_negative_points()
+    check_upper_band()
 
 
 if __name__ == '__main__':
