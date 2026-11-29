@@ -9,6 +9,10 @@
 - [x] Compile the project from a clean build directory, replay each proof module, inspect the main theorems’ axiom dependencies, and independently enumerate sample upper-band witnesses.
 - [x] Check the structured statement against related literature and document the overlap with the interval-plus-one-point results and the Knowledge Sense preprint.
 
-## Open direction
+- [x] Formalize the exact spectrum for a growing number $r$ of outside points when $m\ge\binom r2+3$. Deduce the optimal consecutive-run length between adjacent caps and a dense-block initial band of order $k^{5/2}$.
+- [x] Give a paper proof for $m\ge3r+6$ using groups of four outside points. Check representative collisions by direct enumeration and compare the structured conclusion with the existing quartic range for unrestricted witnesses.
 
-- [ ] Extend uniform four-fold coverage above $32k-192$ for unrestricted integer sets. The longest consecutive block in any witness above this bound has length at most $k-5$.
+## Open directions
+
+- [ ] Formalize the multi-group collision count in the linear-condition proof.
+- [ ] Determine how short a prescribed block can be while preserving gap-free realization all the way to its structural cap.

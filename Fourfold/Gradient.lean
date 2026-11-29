@@ -19,7 +19,7 @@ open Finset
 def taggedTotal (B : Finset ℤ) : ℤ :=
   ((sums 4 B).card : ℤ) + 3 * ((sums 3 B).card : ℤ) + 3 * ((sums 2 B).card : ℤ) + B.card
 
-private theorem card_interval_union {a b c d : ℤ} (hab : a ≤ b) (hcd : c ≤ d)
+theorem card_interval_union {a b c d : ℤ} (hab : a ≤ b) (hcd : c ≤ d)
     (hac : a ≤ c) (hbd : b ≤ d) :
     ((Icc a b ∪ Icc c d).card : ℤ) = b - a + 1 + min (d - c + 1) (d - b) := by
   have htail : Icc c d \ Icc a b = Icc (max c (b + 1)) d := by

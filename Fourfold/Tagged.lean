@@ -26,7 +26,8 @@ def tagged (B : Finset ℤ) (M s : ℤ) : Finset ℤ :=
 theorem subset_tagged (B : Finset ℤ) (M s : ℤ) : B ⊆ tagged B M s :=
   (subset_insert _ _).trans ((subset_insert _ _).trans (subset_insert _ _))
 
-private theorem tags_fresh {B : Finset ℤ} {M s x : ℤ} (hx : x = 100 * (M + 1))
+/-- Each tag is fresh when inserted after its predecessors. -/
+theorem tags_fresh {B : Finset ℤ} {M s x : ℤ} (hx : x = 100 * (M + 1))
     (hM : 1 ≤ M) (hB : ∀ b ∈ B, 0 ≤ b ∧ b ≤ M) (hs : 0 ≤ s) :
     x ∉ B ∧ 3*x ∉ insert x B ∧ x + 3*x + s ∉ insert (3*x) (insert x B) := by
   have outside (t : ℤ) (ht : M < t) : t ∉ B := fun h => (not_lt_of_ge (hB t h).2) ht

@@ -1,8 +1,18 @@
-# The restricted four-fold sumset spectrum for an interval and four extra points
+# The restricted four-fold sumset spectrum for an interval and additional points
 
 [简体中文](README.zh.md)
 
-For a finite integer set $A$, let $S_j(A)$ be the set of sums of $j$ distinct elements. For every $k\ge11$, the possible values of $|S_4(A)|$ among $k$-element sets containing $k-4$ consecutive integers are exactly
+For a finite integer set $A$, let $S_j(A)$ be the set of sums of $j$ distinct elements. Let $k=m+r$. Among $k$-element sets containing a prescribed block of $m$ consecutive integers, the possible sizes of $S_4(A)$ fill the interval from $4k-15$ to
+
+$$
+U_r(m)=4m-15+r(3m-8)+\binom r2(2m-3)+m\binom r3+\binom r4.
+$$
+
+For $r\ge5$, `Fourfold.block_spectrum_outliers` proves this in Lean for $m\ge\binom r2+3$. A second, paper-only argument gives the same conclusion for $m\ge3r+6$, allowing a positive fraction of the points to lie outside the block. The sharp cap also determines the longest possible consecutive run among witnesses when the target lies between successive caps. For 100 points and any target from 34,683 to 42,557, that longest possible run is exactly 87. [Proofs and scope](outliers.md) · [Lean spectrum and extremal corollary](Fourfold/Outliers.lean)
+
+## Four points outside the interval
+
+For every $k\ge11$, the possible values of $|S_4(A)|$ among $k$-element sets containing $k-4$ consecutive integers are exactly
 
 $$
 [4k-15,\,32k-192]\cap\mathbb Z.
@@ -44,11 +54,12 @@ for source in Fourfold/*.lean; do
   module=${source##*/}
   lake env leanchecker -v "Fourfold.${module%.lean}" || exit 1
 done
-printf 'import Fourfold\n#print axioms Fourfold.fourfold_consecutive_spectrum\n' | lake env lean --stdin
+printf 'import Fourfold\n#print axioms Fourfold.block_spectrum_outliers\n' | lake env lean --stdin
 python3 analyze.py
+python3 check_outliers.py
 ```
 
-`Fourfold` imports the full spectrum, the exact right-extension spectrum of the lengthened parent, and the explicit eleven-point witnesses. A clean build compiled all 16 project modules. The loop replays each of the 15 proof modules in its own checker process. On the verification machine, a single prefix-wide `leanchecker -v Fourfold` invocation exited with signal 11. Each individual replay passed. The axiom report for the main theorem lists `propext`, `Classical.choice`, and `Quot.sound`. The Python script uses only the standard library. It checks each saved certificate by direct enumeration, compares the recomputed parent profiles with the committed CSV, and checks selected sizes of the lengthened parent, the lower-range construction, and the tunable upper-range construction. `python3 analyze.py --write` regenerates the CSV. For each parent, put $X=S_4(A)$ and $Y=S_3(A)$. The multiplicity of $u$ among the differences $x-y$, with $(x,y)\in X\times Y$, equals $|X\cap(u+Y)|$. Thus a legal $u$ realizes $|X|+|Y|$ minus that multiplicity. Outside the finite difference set the multiplicity is zero, and one sufficiently large $u$ covers this case in both insertion modes. The script additionally enumerates four-element subsets of an extended set for every reported parent, size, and mode. This accounts for all integer insertions without a cutoff on $u$.
+`Fourfold` imports the variable-outlier theorem, its dense-block corollaries, the four-outlier base case, the exact right-extension spectrum of the lengthened parent, and the explicit eleven-point witnesses. The loop replays every proof module in its own checker process. On the verification machine, a single prefix-wide `leanchecker -v Fourfold` invocation exited with signal 11. Each individual replay passed. The axiom report for the main theorem lists `propext`, `Classical.choice`, and `Quot.sound`. Both Python scripts use only the standard library. `check_outliers.py` independently enumerates four-element subsets for selected examples of the paper-only linear condition, including cases with two active groups. `analyze.py` checks each saved certificate by direct enumeration, compares the recomputed parent profiles with the committed CSV, and checks selected sizes of the lengthened parent, the lower-range construction, and the tunable upper-range construction. `python3 analyze.py --write` regenerates the CSV. For each parent, put $X=S_4(A)$ and $Y=S_3(A)$. The multiplicity of $u$ among the differences $x-y$, with $(x,y)\in X\times Y$, equals $|X\cap(u+Y)|$. Thus a legal $u$ realizes $|X|+|Y|$ minus that multiplicity. Outside the finite difference set the multiplicity is zero, and one sufficiently large $u$ covers this case in both insertion modes. The script additionally enumerates four-element subsets of an extended set for every reported parent, size, and mode. This accounts for all integer insertions without a cutoff on $u$.
 
 The source witness table is copied byte for byte from Git blob `1d4c5393ae05fc1716190ee3b8e7ca0fa0fe5a07` of the original project. The 302-row table preserves the earlier experiment. Each row starts with $h,k,|S_h|$, followed by the set elements. The Lean definitions and parts of the elementary interval and lower-bound proofs build on the earlier triple-sum project. AI assisted with the research, formalization, verification, and writing. [Source table](data/source_witnesses.txt) · [Upstream license](data/LICENSE) · [302 certificates](data/k11_fourfold.txt) · [Original project](https://github.com/oluceps/restricted-triple-sumset-spectrum-over-z)
 
