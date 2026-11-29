@@ -2,13 +2,15 @@
 
 [简体中文](README.zh.md)
 
-For a finite integer set $A$, let $S_j(A)$ be the set of sums of $j$ distinct elements. Let $k=m+r$. Among $k$-element sets containing a prescribed block of $m$ consecutive integers, the possible sizes of $S_4(A)$ fill the interval from $4k-15$ to
+For a finite integer set $A$, let $S_j(A)$ be the set of sums of $j$ distinct elements. For every $k=m+r\ge 4$ with $m\ge 1$ and $r\ge 0$, the sizes of $S_4(A)$ among $k$-element sets containing a prescribed block of $m$ consecutive integers are exactly
 
 $$
-U_r(m)=4m-15+r(3m-8)+\binom r2(2m-3)+m\binom r3+\binom r4.
+[4k-15,U_r(m)]\cap\mathbb Z,\qquad U_r(m)=\sum_{j=0}^{\min(4,m)}\binom r{4-j}\bigl(j(m-j)+1\bigr).
 $$
 
-For $r\ge5$, `Fourfold.block_spectrum_outliers` proves this in Lean for $m\ge\binom r2+3$. A second, paper-only argument gives the same conclusion for $m\ge3r+6$, allowing a positive fraction of the points to lie outside the block. The sharp cap also determines the longest possible consecutive run among witnesses when the target lies between successive caps. For 100 points and any target from 34,683 to 42,557, that longest possible run is exactly 87. [Proofs and scope](outliers.md) · [Lean spectrum and extremal corollary](Fourfold/Outliers.lean)
+Thus every positive block length in the domain works. For $m=3$, the upper endpoint is $\binom k4$, so every size in the unrestricted spectrum has a witness containing three prescribed consecutive integers, for every $k\ge4$. The proof uses finite certificates for the starting cases, sets whose restricted counts fall short only at order four, and induction at fixed $k$. Lean verifies the separated union and the transfer from the starting cases and deficit gadgets. The remaining parts use exact finite computation and a paper argument. [Full proof and verification scope](thresholds.md) · [Lean transfer](Fourfold/Threshold.lean)
+
+For $m\ge4$, the cap is the polynomial treated in the earlier parameterized proof. For $r\ge5$, that proof fills the spectrum under $m\ge\binom r2+3$ in Lean or $m\ge3r+6$ on paper. These results supply the long-block starting cases for the general proof. [Earlier proof](outliers.md) · [Lean long-block spectrum](Fourfold/Outliers.lean)
 
 ## Four points outside the interval
 
@@ -20,7 +22,7 @@ $$
 
 The left endpoint is attained by a consecutive set. The upper bound counts four-element subsets according to which of the four extra points they use. To fill the interval, one construction realizes the lower range by moving three negative points. A second realizes the upper range by making two classes of four-sums overlap in any chosen number of values from zero to seven. The Lean theorem `Fourfold.fourfold_consecutive_spectrum` proves both directions. [Proof](spectrum.md) · [Lean statement](Fourfold/Spectrum.lean)
 
-At $k=11$, requiring $[0,6]\subseteq A$ gives the complete spectrum $[29,160]$. The finite search over arbitrary eleven-point sets produced witnesses for every size from 29 through 330. This difference illustrates the role of the consecutive block. For general $k$, the theorem supplies a guaranteed interval in the unrestricted spectrum. Its upper endpoint is sharp for the class containing the prescribed block. [Explicit witnesses for the structured case](Fourfold/BlockSeven.lean) · [Unrestricted finite certificates](data/k11_fourfold.txt)
+At $k=11$, requiring $[0,6]\subseteq A$ gives the complete spectrum $[29,160]$. The finite search over arbitrary eleven-point sets produced witnesses for every size from 29 through 330. This difference illustrates the role of the consecutive block. The upper endpoint 160 is sharp for that block length. [Explicit witnesses for the structured case](Fourfold/BlockSeven.lean) · [Unrestricted finite certificates](data/k11_fourfold.txt)
 
 ## Which parents contribute the longest runs?
 
@@ -48,18 +50,21 @@ An interval with three negative points furnishes a simpler design principle. At 
 The project pins Lean and Mathlib to `v4.36.0`. Lake resolves the dependencies in `lake-manifest.json`. The first command downloads cached Mathlib build artifacts for the imports used by this project.
 
 ```bash
-lake exe cache get Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Finset.Max Mathlib.Data.Finset.Powerset Mathlib.Data.Int.Interval
+lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Finset.Max Mathlib.Data.Finset.Powerset Mathlib.Data.Int.Interval
 lake build
 for source in Fourfold/*.lean; do
   module=${source##*/}
   lake env leanchecker -v "Fourfold.${module%.lean}" || exit 1
 done
-printf 'import Fourfold\n#print axioms Fourfold.block_spectrum_outliers\n' | lake env lean --stdin
+printf 'import Fourfold\n#print axioms Fourfold.consecutive_spectrum_total\n' | lake env lean --stdin
 python3 analyze.py
 python3 check_outliers.py
+python3 check_short_blocks.py
+python3 check_short_blocks.py --extended
+python3 check_deficits.py
 ```
 
-`Fourfold` imports the variable-outlier theorem, its dense-block corollaries, the four-outlier base case, the exact right-extension spectrum of the lengthened parent, and the explicit eleven-point witnesses. The loop replays every proof module in its own checker process. On the verification machine, a single prefix-wide `leanchecker -v Fourfold` invocation exited with signal 11. Each individual replay passed. The axiom report for the main theorem lists `propext`, `Classical.choice`, and `Quot.sound`. Both Python scripts use only the standard library. `check_outliers.py` independently enumerates four-element subsets for selected examples of the paper-only linear condition, including cases with two active groups. `analyze.py` checks each saved certificate by direct enumeration, compares the recomputed parent profiles with the committed CSV, and checks selected sizes of the lengthened parent, the lower-range construction, and the tunable upper-range construction. `python3 analyze.py --write` regenerates the CSV. For each parent, put $X=S_4(A)$ and $Y=S_3(A)$. The multiplicity of $u$ among the differences $x-y$, with $(x,y)\in X\times Y$, equals $|X\cap(u+Y)|$. Thus a legal $u$ realizes $|X|+|Y|$ minus that multiplicity. Outside the finite difference set the multiplicity is zero, and one sufficiently large $u$ covers this case in both insertion modes. The script additionally enumerates four-element subsets of an extended set for every reported parent, size, and mode. This accounts for all integer insertions without a cutoff on $u$.
+The loop replays every proof module in its own checker process. On the verification machine, an earlier prefix-wide `leanchecker -v Fourfold` invocation exited with signal 11. Each individual replay passed. The spectrum transfer uses `propext`, `Classical.choice`, and `Quot.sound`. The Python scripts use only the standard library. The two short-block runs check 505 rows, and `check_deficits.py` checks all 483 deficit profiles and coverage for every tag budget from 17 through 2047. `check_outliers.py` independently enumerates four-element subsets for selected examples of the paper-only linear condition, including cases with two active groups. `analyze.py` checks each saved certificate by direct enumeration, compares the recomputed parent profiles with the committed CSV, and checks selected sizes of the lengthened parent, the lower-range construction, and the tunable upper-range construction. `python3 analyze.py --write` regenerates the CSV. For each parent, put $X=S_4(A)$ and $Y=S_3(A)$. The multiplicity of $u$ among the differences $x-y$, with $(x,y)\in X\times Y$, equals $|X\cap(u+Y)|$. Thus a legal $u$ realizes $|X|+|Y|$ minus that multiplicity. Outside the finite difference set the multiplicity is zero, and one sufficiently large $u$ covers this case in both insertion modes. The script additionally enumerates four-element subsets of an extended set for every reported parent, size, and mode. This accounts for all integer insertions without a cutoff on $u$.
 
 The source witness table is copied byte for byte from Git blob `1d4c5393ae05fc1716190ee3b8e7ca0fa0fe5a07` of the original project. The 302-row table preserves the earlier experiment. Each row starts with $h,k,|S_h|$, followed by the set elements. The Lean definitions and parts of the elementary interval and lower-bound proofs build on the earlier triple-sum project. AI assisted with the research, formalization, verification, and writing. [Source table](data/source_witnesses.txt) · [Upstream license](data/LICENSE) · [302 certificates](data/k11_fourfold.txt) · [Original project](https://github.com/oluceps/restricted-triple-sumset-spectrum-over-z)
 
@@ -67,4 +72,4 @@ The source witness table is copied byte for byte from Git blob `1d4c5393ae05fc17
 
 Nathanson’s Problem 5 asks which restricted sumset sizes occur without a consecutive-block condition. Bhanja and Pandey studied an interval and one extra point. In the sharpness example for Wang’s Theorem 1.8, the sets $[0,k-2]\cup\{L\}$ with $k-1\le L\le4k-16$ already realize every four-fold size from $4k-15$ through $7k-30$. Those witnesses contain $k-1$ consecutive integers. [Nathanson, Problem 5](https://arxiv.org/html/2411.02365v5#Thmproblem5) · [Bhanja–Pandey, zbMATH](https://api.zbmath.org/v1/document/7056019) · [Wang, Theorem 1.8](https://arxiv.org/html/2610.25073v1#Thmthm8)
 
-Lemma 4.5 of the Knowledge Sense preprint gives the one-step estimate for an interval with one moving point that also underlies our upper-range argument. The preprint claims the unrestricted four-fold interval for $k\ge8^{80}$ and uses different witness conditions in Propositions 4.7 and 4.11. A targeted check of arXiv, zbMATH, Crossref, and public source archives on 29 November 2026 found no earlier theorem giving every size through $32k-192$ with $k-4$ consecutive integers for every $k\ge11$. This assessment is limited to the sources checked. [Pinned preprint, §4](https://github.com/KnowledgeSense/math/blob/b95a52a54597e8b01c1a28486f2a9b29a3a54c58/preprints/Ordinary-and-Restricted-Sumset-Sizes-Beyond-a-Polynomial-Threshold-October-12-2026/article.pdf)
+The Knowledge Sense preprint gives the full unrestricted four-fold interval for $k\ge8^{80}$. Its proof uses separated profiles and relation blocks, and its fixed-block construction yields structured intervals in a large-size regime. The present proof determines the exact spectrum for every prescribed block length at every $k\ge4$. A targeted check of public sources on 29 November 2026 found no earlier statement of either this full structured theorem or its unrestricted corollary at all sizes. [Pinned preprint, §4](https://github.com/KnowledgeSense/math/blob/b95a52a54597e8b01c1a28486f2a9b29a3a54c58/preprints/Ordinary-and-Restricted-Sumset-Sizes-Beyond-a-Polynomial-Threshold-October-12-2026/article.pdf)

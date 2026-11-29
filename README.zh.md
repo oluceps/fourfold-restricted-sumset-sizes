@@ -2,13 +2,15 @@
 
 [English](README.md)
 
-对有限整数集 $A$，记 $S_j(A)$ 为从中取 $j$ 个不同元素所得的和集。设 $k=m+r$，要求 $k$ 元见证含有 $m$ 个连续整数。对任意 $r\ge5$，当 $m\ge\binom r2+3$ 时，Lean 已证明 $|S_4(A)|$ 恰好取遍 $[4k-15,U_r(m)]$，其中
+对有限整数集 $A$，记 $S_j(A)$ 为从中取 $j$ 个不同元素所得的和集。当 $k=m+r\ge4$、$m\ge1$、$r\ge0$ 时，所有包含指定的 $m$ 个连续整数的 $k$ 元整数集，恰好实现以下每个四元和集大小。
 
 $$
-U_r(m)=4m-15+r(3m-8)+\binom r2(2m-3)+m\binom r3+\binom r4.
+[4k-15,U_r(m)]\cap\mathbb Z,\qquad U_r(m)=\sum_{j=0}^{\min(4,m)}\binom r{4-j}\bigl(j(m-j)+1\bigr).
 $$
 
-第二个构造给出 $m\ge3r+6$ 时的纸面证明，因此区间外的点数可以随 $k$ 线性增长。这一版本尚未形式化。精确上界还给出逆向结论：例如有 100 个点、四元和集大小在 34,683 到 42,557 之间时，见证最多能保留 87 个连续整数，每个目标大小都能恰好达到这个长度。[参数化证明和文献比较](outliers.md) · [Lean 定理](Fourfold/Outliers.lean)
+每个正块长都无缺口。在 $k\ge4$ 的范围内，固定 $r$ 时最短块长是 $\max(1,4-r)$，因此从 $r=3$ 起最短块长就是 1。当 $m=3$ 时，上界等于 $\binom k4$，所以对每个 $k\ge4$，完整的四元和集谱都能用包含 $[0,2]$ 的见证实现。Lean 验证了分离集合的计数公式，以及从起始情形和四阶损失构造推出完整谱的归纳。起始情形和有限预算用 Python 的整数运算复核，无限预算由纸面证明处理。[完整证明](thresholds.md) · [Lean 定理](Fourfold/Threshold.lean)
+
+先前的二次和线性充分条件用于证明起始情形中的长块。给定总点数 $k$ 和目标大小 $t$，允许的最长连续块等于满足 $t\le U_{k-m}(m)$ 的最大 $m$。[早期证明](outliers.md)
 
 ## 区间外有四个点时
 
@@ -20,7 +22,7 @@ $$
 
 上界按四元子集用了哪些区间外的点来计数。下端构造逐步移动三个负点，上端构造让两类四元和恰好重合 $0$ 至 $7$ 个值，两段区间相交。Lean 定理 `Fourfold.fourfold_consecutive_spectrum` 同时证明了上下界和区间中每个值的可达性。[纸面证明](spectrum.md) · [Lean 定理](Fourfold/Spectrum.lean)
 
-例如 $k=11$ 时，要求 $A$ 包含 $[0,6]$ 给出完整谱 $[29,160]$。任意 11 元整数集的有限证书则覆盖 $[29,330]$。对一般 $k$，本文结论也给出了无连续块限制时的一段可达区间；完整的无条件四元谱仍是另一个问题。[含连续块的显式见证](Fourfold/BlockSeven.lean) · [原始计算证书](data/k11_fourfold.txt)
+例如 $k=11$ 时，要求 $A$ 包含 $[0,6]$ 给出完整谱 $[29,160]$。任意 11 元整数集的有限证书覆盖 $[29,330]$。[含连续块的显式见证](Fourfold/BlockSeven.lean) · [原始计算证书](data/k11_fourfold.txt)
 
 ## 302 个见证的来源
 
@@ -41,8 +43,8 @@ $$
 
 ## 文献范围
 
-Wang 定理 1.8 的取等例 $[0,k-2]\cup\{L\}$ 已覆盖 $[4k-15,7k-30]$，且包含 $k-1$ 个连续整数。Knowledge Sense 预印本引理 4.5 已有移动单点时的步长估计，该预印本声称 $k\ge8^{80}$ 时无连续块限制的四元谱为满区间。截至 2026 年 11 月 29 日，在核对的公开资料中，未找到对每个 $k\ge11$ 都保留 $k-4$ 个连续整数并填满至 $32k-192$ 的已有定理。文献判断限于已查来源。[Wang，定理 1.8](https://arxiv.org/html/2610.25073v1#Thmthm8) · [英文文献说明](README.md#prior-work)
+Wang 定理 1.8 的取等例 $[0,k-2]\cup\{L\}$ 已覆盖 $[4k-15,7k-30]$，且包含 $k-1$ 个连续整数。Knowledge Sense 预印本给出 $k\ge8^{80}$ 时的完整四元谱，其构造也蕴含大规模的指定连续块结果。本文使用其中的分离计数和关系构造。在 2026 年 11 月 29 日核对的公开资料中，未找到涵盖所有 $k\ge4$ 的完整四元谱，也未找到涵盖所有块长的相同结构定理。[Wang，定理 1.8](https://arxiv.org/html/2610.25073v1#Thmthm8) · [英文文献说明](README.md#prior-work)
 
 ## 复核
 
-项目固定在 Lean 和 Mathlib `v4.36.0`。`lake build` 构建整个项目。在四个区间外点的版本中，一次重放整个 `Fourfold` 前缀时，`leanchecker` 在本机以信号 11 退出；英文版给出逐个模块重放的命令。运行 `python3 analyze.py` 可独立复核母集排名和指定规模的构造。主定理的公理依赖为 `propext`、`Classical.choice`、`Quot.sound`。研究、形式化和文档编写使用了 AI 辅助。英文版列出依赖缓存命令、数据来源及文献核对范围。[英文说明](README.md)
+项目使用 Lean 和 Mathlib `v4.36.0`。运行 `lake build` 后，可按英文版的命令逐模块重放 `leanchecker`。归纳定理的公理依赖为 `propext`、`Classical.choice`、`Quot.sound`。运行 `python3 check_short_blocks.py` 和 `python3 check_short_blocks.py --extended` 可复核 505 行起始情形，`python3 check_deficits.py` 可复核有限预算的损失构造。研究、形式化和文档编写使用了 AI 辅助。[英文说明](README.md)

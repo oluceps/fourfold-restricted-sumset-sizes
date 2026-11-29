@@ -127,18 +127,27 @@ def block (m : ℤ) : Finset ℤ := Icc 0 (m-1)
 def parent (m p q r : ℤ) : Finset ℤ :=
   insert (-r) (insert (-q) (insert (-p) (block m)))
 
-private theorem block_eq (m : ℤ) (hm : 7 ≤ m) : block m = Ico 0 (m.toNat : ℤ) := by
+private theorem block_eq (m : ℤ) (hm : 4 ≤ m) : block m = Ico 0 (m.toNat : ℤ) := by
   ext x
   simp only [block, mem_Ico, mem_Icc]
   omega
 
-theorem block_two {m : ℤ} (hm : 7 ≤ m) : sums 2 (block m) = Icc 1 (2*m-3) := by
+theorem block_two_of_four {m : ℤ} (hm : 4 ≤ m) : sums 2 (block m) = Icc 1 (2*m-3) := by
   rw [block_eq m hm, sums_two_ico m.toNat (by omega), Int.toNat_of_nonneg (by omega)]
 
-theorem block_three {m : ℤ} (hm : 7 ≤ m) : sums 3 (block m) = Icc 3 (3*m-6) := by
+theorem block_three_of_four {m : ℤ} (hm : 4 ≤ m) : sums 3 (block m) = Icc 3 (3*m-6) := by
   rw [block_eq m hm, sums_three_ico m.toNat (by omega), Int.toNat_of_nonneg (by omega)]
 
-theorem block_four {m : ℤ} (hm : 7 ≤ m) : sums 4 (block m) = Icc 6 (4*m-10) := by
+theorem block_four_of_four {m : ℤ} (hm : 4 ≤ m) : sums 4 (block m) = Icc 6 (4*m-10) := by
   rw [block_eq m hm, sums_four_ico m.toNat (by omega), Int.toNat_of_nonneg (by omega)]
+
+theorem block_two {m : ℤ} (hm : 7 ≤ m) : sums 2 (block m) = Icc 1 (2*m-3) :=
+  block_two_of_four (by omega)
+
+theorem block_three {m : ℤ} (hm : 7 ≤ m) : sums 3 (block m) = Icc 3 (3*m-6) :=
+  block_three_of_four (by omega)
+
+theorem block_four {m : ℤ} (hm : 7 ≤ m) : sums 4 (block m) = Icc 6 (4*m-10) :=
+  block_four_of_four (by omega)
 
 end Fourfold

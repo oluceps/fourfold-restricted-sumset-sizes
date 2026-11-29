@@ -1,0 +1,11 @@
+# Positive certificates for restricted four-fold sums with block [0,m-1].
+# Columns give r, first m, last m (inclusive), and denominator d.
+# For every integer h from 0 through 3*m*d, take the block and r-1 points
+# m + i + floor(2^i*h/d), 0 <= i < r-1. Call the resulting sorted parent P.
+# Append each integer u from max(P)+1 through max(S4(P))-min(S3(P))+1.
+# The verifier checks every size from 4*(m+r)-15 through the structural cap.
+# Replay all rows with python3 check_short_blocks.py.
+4 1  6 2
+5 1 12 2
+6 1 17 4
+7 1 23 8

@@ -1,5 +1,7 @@
 # The four-fold spectrum with a variable number of points outside an interval
 
+These long-block constructions supply starting cases for the exact spectrum at every block length. [Complete theorem](thresholds.md)
+
 Let $k=m+r$, where a $k$-element set of integers must contain a prescribed block of $m$ consecutive integers. Write $S_j(A)$ for the set of sums of $j$ distinct elements. Define
 
 $$
@@ -52,4 +54,4 @@ Within one group the pair coefficients are $21,23,24,24,25,27$. The singleton co
 
 Thus the total deficit is the sum of the active deficits and the resulting size is $T_q(v)-d$. The induction hypothesis at $(r-1,m+1)$ follows from $m\ge3r+6$ or the four-outlier base case. This proves the linear condition.
 
-For $k\ge26$, choosing $r=\lfloor(k-6)/4\rfloor$ keeps at least $3k/4$ consecutive points. At this density the ratio $U_r(k-r)/\binom{k}{4}$ tends to $13/256$. This gives a positive fraction of all possible sizes with a prescribed block and determines the entire spectrum within the class. The least block length required for gap-free realization for each $r$ remains open here.
+For $k\ge26$, choosing $r=\lfloor(k-6)/4\rfloor$ keeps at least $3k/4$ consecutive points. At this density the ratio $U_r(k-r)/\binom{k}{4}$ tends to $13/256$. This gives a positive fraction of all possible sizes with a prescribed block and determines the entire spectrum within the class. The complete theorem gives the sharp spectrum for shorter blocks as well. [All block lengths](thresholds.md)

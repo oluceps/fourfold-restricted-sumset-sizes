@@ -12,7 +12,9 @@
 - [x] Formalize the exact spectrum for a growing number $r$ of outside points when $m\ge\binom r2+3$. Deduce the optimal consecutive-run length between adjacent caps and a dense-block initial band of order $k^{5/2}$.
 - [x] Give a paper proof for $m\ge3r+6$ using groups of four outside points. Check representative collisions by direct enumeration and compare the structured conclusion with the existing quartic range for unrestricted witnesses.
 
-## Open directions
+- [x] Determine the exact spectrum for every positive prescribed block length. Use the finite starting cases through 17 outliers, finite pure fourth-order deficits, and an elementary construction for unbounded tag budgets.
+- [x] Verify the conditional spectrum transfer and the separated-union identities in Lean. Replay the finite certificates with exact integer computation.
 
-- [ ] Formalize the multi-group collision count in the linear-condition proof.
-- [ ] Determine how short a prescribed block can be while preserving gap-free realization all the way to its structural cap.
+## Formalization remaining
+
+- [ ] Formalize the finite certificate checks, the long-block starting arguments, and the large-budget deficit construction to discharge the two hypotheses of `block_spectrum_total` in Lean.

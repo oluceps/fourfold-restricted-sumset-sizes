@@ -1,0 +1,19 @@
+# Finite four-fold certificates for r, first m, last m (inclusive), denominator d.
+# Replay independently with python3 check_short_blocks.py --extended.
+# For k=m+r, start with [0,k-1]. For q=1,...,r set n=k-q. Witnesses for the
+# previous row contain [0,n], so they also contain [0,n-1]. For the other targets:
+# Choose 1 <= s <= q and 0 <= h <= 3*n*d. Start P with [0,n-1] and the s-1
+# points n+i+floor(2^i*h/d), 0 <= i < s-1. Append any u from max(P)+1 through
+# max(max(P)+1, 1+max(S2(P) union S3(P) union S4(P))), ignoring empty sumsets.
+# Append q-s more points, each equal to one plus the sum of all preceding points.
+# Each listed row covers [4*k-15, structural cap]. No analytic tail is used in replay.
+8  1 29 2
+9  1 32 2
+10 1 35 2
+11 1 38 2
+12 1 41 2
+13 1 44 2
+14 1 47 2
+15 1 50 2
+16 1 53 2
+17 1 56 2

@@ -25,16 +25,20 @@ private theorem block_card_int {m : ℤ} (hm : 7 ≤ m) : ((block m).card : ℤ)
   rw [block, Int.card_Icc]
   omega
 
-/-- Grouping by the points outside the block bounds the count for any outlier budget. -/
-theorem cap_of_block {A : Finset ℤ} {m : ℤ} {r : ℕ} (hm : 7 ≤ m)
-    (hc : (A.card : ℤ) = m+r) (hb : block m ⊆ A) : ((sums 4 A).card : ℤ) ≤ cap r m := by
+/-- Grouping by the points outside the block bounds the count by its weighted profile. -/
+theorem weight_bound_of_block {A : Finset ℤ} {m : ℤ} {r : ℕ} (hm : 0 ≤ m)
+    (hc : (A.card : ℤ) = m + r) (hb : block m ⊆ A) :
+    ((sums 4 A).card : ℤ) ≤ weight r (block m) := by
   have hr : (A \ block m).card = r := by
-    rw [card_sdiff_of_subset hb]
-    have := block_card_int hm
+    rw [card_sdiff_of_subset hb, block, Int.card_Icc]
     omega
   have h := card_union_le_weighted (block m) (A \ block m)
-  rw [union_comm, sdiff_union_of_subset hb, hr] at h
-  exact h.trans_eq (weight_block r hm)
+  rwa [union_comm, sdiff_union_of_subset hb, hr] at h
+
+/-- The weighted bound in polynomial form for a long block. -/
+theorem cap_of_block {A : Finset ℤ} {m : ℤ} {r : ℕ} (hm : 7 ≤ m)
+    (hc : (A.card : ℤ) = m+r) (hb : block m ⊆ A) : ((sums 4 A).card : ℤ) ≤ cap r m :=
+  (weight_bound_of_block (by omega) hc hb).trans_eq (weight_block r hm)
 
 theorem cap_four (m : ℤ) : cap 4 m = 32*m-64 := by
   simp only [cap, show (4 : ℕ).choose 2 = 6 by decide, show (4 : ℕ).choose 3 = 4 by decide,
