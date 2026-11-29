@@ -1,4 +1,6 @@
-import Fourfold.Outliers
+module
+
+public import Fourfold.Outliers
 
 /-!
 # Four-fold sums with a block of length `k - k.sqrt`
@@ -7,6 +9,8 @@ Taking `k.sqrt` outliers gives the exact block spectrum. The term counting sums
 with three outliers and one block point already gives the explicit upper endpoint
 `k * k.sqrt ^ 3 / 32` for a band of realizable cardinalities.
 -/
+
+public section
 
 namespace Fourfold
 

@@ -1,7 +1,11 @@
-import Fourfold.Selection
-import Fourfold.Stages
-import Fourfold.Endpoint
-import Fourfold.Extension
+module
+
+public import Fourfold.Selection
+public import Fourfold.Stages
+public import Fourfold.Endpoint
+public import Fourfold.Extension
+
+public section
 
 namespace Fourfold
 

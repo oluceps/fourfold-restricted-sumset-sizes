@@ -1,7 +1,5 @@
 # The restricted four-fold sumset spectrum for an interval and additional points
 
-[简体中文](README.zh.md)
-
 For a finite integer set $A$, let $S_j(A)$ be the set of sums of $j$ distinct elements. For every $k=m+r\ge 4$ with $m\ge 1$ and $r\ge 0$, the sizes of $S_4(A)$ among $k$-element sets containing a prescribed block of $m$ consecutive integers are exactly
 
 $$
@@ -74,6 +72,16 @@ python3 check_deficits.py
 Building the certificate modules in sequence limits peak memory. The checker loop replays each module in its own process. The complete theorem uses `propext`, `Classical.choice`, and `Quot.sound`. Lean checks 856 short-block layers and 483 pure fourth-order deficit profiles. `python3 Fourfold/Certificates/SmallBlockGenerate.py --write {1..17}` regenerates the short-block witness data. The Python scripts use only the standard library. The two short-block runs independently check 505 rows, and `check_deficits.py` checks the deficit profiles and coverage for every tag budget from 17 through 2047. `check_outliers.py` independently enumerates four-element subsets for selected examples of the paper-only linear condition, including cases with two active groups. `analyze.py` checks each saved certificate by direct enumeration, compares the recomputed parent profiles with the committed CSV, and checks selected sizes of the lengthened parent, the lower-range construction, and the tunable upper-range construction. `python3 analyze.py --write` regenerates the CSV. For each parent, put $X=S_4(A)$ and $Y=S_3(A)$. The multiplicity of $u$ among the differences $x-y$, with $(x,y)\in X\times Y$, equals $|X\cap(u+Y)|$. Thus a legal $u$ realizes $|X|+|Y|$ minus that multiplicity. Outside the finite difference set the multiplicity is zero, and one sufficiently large $u$ covers this case in both insertion modes. The script additionally enumerates four-element subsets of an extended set for every reported parent, size, and mode. This accounts for all integer insertions without a cutoff on $u$.
 
 The source witness table is copied byte for byte from Git blob `1d4c5393ae05fc1716190ee3b8e7ca0fa0fe5a07` of the original project. The 302-row table preserves the earlier experiment. Each row starts with $h,k,|S_h|$, followed by the set elements. The Lean definitions and parts of the elementary interval and lower-bound proofs build on the earlier triple-sum project. AI assisted with the research, formalization, verification, and writing. [Source table](data/source_witnesses.txt) · [Upstream license](data/LICENSE) · [302 certificates](data/k11_fourfold.txt) · [Original project](https://github.com/oluceps/restricted-triple-sumset-spectrum-over-z)
+
+## Palomar verification
+
+The independent Challenge states the exact spectrum with a prescribed consecutive block and the two consequences for the full spectrum. Comparator checks their matching proofs in `Fourfold.ExactSpectrum` using Lean and NanoDa. The three deliberate `sorry` placeholders in the Challenge mark the statements to compare. Run the toolchain's Comparator after building the certificate modules above, with Bubblewrap available and dependency checkouts inside the project's `.lake` directory.
+
+```bash
+lake env lake comparator
+```
+
+The project uses the Apache-2.0 license. The metadata records mathematical sources, the role of automation, and the scope of the Lean proofs. [Challenge](Challenge.lean) · [Comparator configuration](comparator.json) · [Formalization metadata](formalization.yaml) · [License](LICENSE)
 
 ## Prior work
 

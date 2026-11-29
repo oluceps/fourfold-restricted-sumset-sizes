@@ -1,4 +1,8 @@
-import Fourfold.Basic
+module
+
+public import Fourfold.Basic
+
+public section
 
 namespace Fourfold
 

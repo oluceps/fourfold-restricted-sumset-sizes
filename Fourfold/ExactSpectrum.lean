@@ -1,7 +1,9 @@
-import Fourfold.SmallOutlierSpectra
-import Fourfold.SmallBlockCertificate
-import Fourfold.LargeDeficits
-import Fourfold.FiniteDeficits
+module
+
+public import Fourfold.SmallOutlierSpectra
+public import Fourfold.SmallBlockCertificate
+public import Fourfold.LargeDeficits
+public import Fourfold.FiniteDeficits
 
 /-!
 # Exact four-fold spectra for every prescribed consecutive block
@@ -9,6 +11,8 @@ import Fourfold.FiniteDeficits
 Finite certificates supply the starting cases. The paired-row construction
 extends the deficit witnesses to every budget needed in the block induction.
 -/
+
+public section
 
 namespace Fourfold
 

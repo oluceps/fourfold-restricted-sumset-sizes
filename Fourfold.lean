@@ -1,4 +1,6 @@
-import Fourfold.DenseCorollary
-import Fourfold.ExactSpectrum
-import Fourfold.BlockSeven
-import Fourfold.Lengthened
+module
+
+public import Fourfold.DenseCorollary
+public import Fourfold.ExactSpectrum
+public import Fourfold.BlockSeven
+public import Fourfold.Lengthened

@@ -1,9 +1,13 @@
-import Fourfold.Uniform
-import Fourfold.Bounds
-import Fourfold.Cap
-import Fourfold.Gradient
-import Fourfold.Tuning
-import Fourfold.Tagged
+module
+
+public import Fourfold.Uniform
+public import Fourfold.Bounds
+public import Fourfold.Cap
+public import Fourfold.Gradient
+public import Fourfold.Tuning
+public import Fourfold.Tagged
+
+public section
 
 namespace Fourfold
 

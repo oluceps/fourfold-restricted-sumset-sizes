@@ -1,6 +1,8 @@
-import Fourfold.FewOutliers
-import Fourfold.Outliers
-import Fourfold.Threshold
+module
+
+public import Fourfold.FewOutliers
+public import Fourfold.Outliers
+public import Fourfold.Threshold
 
 /-!
 # Starting cases for the all-block spectrum
@@ -10,12 +12,14 @@ finite witnesses above successive caps suffice. The induction uses the same
 total number of points while lengthening the block by one.
 -/
 
+public section
+
 namespace Fourfold
 
 open Finset
 
 /-- The first length covered by the long-block proofs at a fixed outlier count. -/
-def smallBlockCutoff (r : ℕ) : ℕ :=
+@[expose] def smallBlockCutoff (r : ℕ) : ℕ :=
   if r ≤ 3 then 8 else if r = 4 then 7 else r.choose 2 + 3
 
 /-- Fill the starting cases using finite witnesses only for targets above the preceding cap. -/

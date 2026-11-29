@@ -1,0 +1,208 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The restricted four-fold sumset spectrum for prescribed consecutive blocks"
+  description: >-
+    A restricted four-fold sumset consists of the distinct sums of four distinct
+    elements of a finite integer set. For every k = m + r ≥ 4 with m ≥ 1 and
+    r ≥ 0, among k-element sets containing any prescribed block of m consecutive
+    integers, its possible cardinalities are exactly the integers from 4k − 15
+    to U_r(m). Here U_r(m) sums binomial(r, 4 − j) · (j(m − j) + 1) over
+    0 ≤ j ≤ min(4, m), counting choices of points outside the block and distinct
+    sums inside it. For m = 3 the upper endpoint is binomial(k, 4), so the full
+    unrestricted spectrum is attained even with three consecutive integers
+    prescribed. This settles the integer existence case of Nathanson’s
+    restricted-sumset spectrum question at order four.
+  authors: ["Secia Y. Ng"]
+  responsible_maintainers: ["Secia Y. Ng"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11B13", "11B75"]
+
+sources:
+  - title: "Problems in additive number theory, VI: Sizes of sumsets of finite sets"
+    authors: ["Melvyn B. Nathanson"]
+    id: "arXiv:2411.02365v5"
+    location: "Problems 1 and 5, https://arxiv.org/html/2411.02365v5#Thmproblem5"
+    type: paper
+    relationship: background
+    note: >-
+      Poses the spectrum questions and gives the general restricted-sumset bounds.
+      The unrestricted theorem here answers the integer existence question for
+      h = 4 at every k ≥ 4. The prescribed-block theorem also determines how
+      the upper endpoint depends on the length of the required block.
+  - title: "Ordinary and restricted sumset sizes beyond a polynomial threshold"
+    authors: ["Knowledge Sense"]
+    id: "https://github.com/KnowledgeSense/math/blob/b95a52a54597e8b01c1a28486f2a9b29a3a54c58/preprints/Ordinary-and-Restricted-Sumset-Sizes-Beyond-a-Polynomial-Threshold-October-12-2026/article.pdf"
+    location: "Theorem 1.1, Lemma 2.3, and Section 4 of the 12 October 2026 preprint"
+    type: paper
+    relationship: adapts
+    note: >-
+      The preprint gives the full unrestricted four-fold spectrum for k ≥ 8^80,
+      and its fixed-block construction yields structured intervals in a large-size
+      regime. The present proof adapts its multiplication of separated profiles
+      and use of relation blocks. This work establishes the exact structured
+      spectrum for every prescribed block length at every k ≥ 4 using a
+      fourth-order deficit construction, finite certificates, and induction.
+  - title: "A sharp lower bound for h-fold restricted sumsets of integers"
+    authors: ["Yujie Wang"]
+    id: "arXiv:2610.25073v1"
+    location: "Sharpness example for Theorem 1.8, https://arxiv.org/html/2610.25073v1#Thmthm8"
+    type: paper
+    relationship: background
+    note: >-
+      In the theorem’s range k ≥ 9, the example [0,k−2] ∪ {L} at h = 4
+      gives all sizes from 4k − 15 to 7k − 30 by varying L from k − 1 to
+      4k − 16. This precedes the case of a prescribed block of length k − 1
+      in that range.
+  - title: "Counting the number of elements in h^(r)A: a special case"
+    authors: ["Jagannath Bhanja", "Ram Krishna Pandey"]
+    id: "https://api.zbmath.org/v1/document/7056019"
+    location: "Journal of Combinatorics and Number Theory 9 (2017), 215–227"
+    type: paper
+    relationship: background
+    note: "Studies the related family of an arithmetic progression with one additional point."
+  - title: "The restricted triple sumset spectrum: finite higher-fold witness table"
+    authors: ["Secia Y. Ng"]
+    id: "https://github.com/oluceps/restricted-triple-sumset-spectrum-over-z/blob/5f7049777ebdce1dc71f746a07b3a3818362a7ef/scripts/small_restricted_sumset_witnesses.txt"
+    type: other
+    relationship: background
+    license: "Apache-2.0"
+    note: >-
+      The inherited data/source_witnesses.txt reproduces Git blob
+      1d4c5393ae05fc1716190ee3b8e7ca0fa0fe5a07 and contains 573 witnesses for
+      (h,k) = (4,8), (4,9), (4,10), and (5,10). Using 303 distinct ten-element
+      sets from that table as seeds, this project generated data/k11_fourfold.txt,
+      with 302 witnesses for h = 4 and k = 11, one for each cardinality from
+      29 through 330. These experiments motivated the general proof, which uses
+      its own short-block and fourth-order deficit certificates.
+  - title: "Theorems in the additive theory of numbers"
+    authors: ["R. C. Bose", "Sarvadaman Chowla"]
+    id: "https://doi.org/10.1007/BF02566968"
+    location: "Commentarii Mathematici Helvetici 37 (1962), 141–147"
+    type: paper
+    relationship: background
+    note: >-
+      The search for finite deficit witnesses used affine images and subsets of
+      Bose–Chowla sets. The verifier recomputes the restricted-sumset counts
+      directly from the recorded integer witnesses.
+
+related_formalizations:
+  - id: "https://github.com/oluceps/restricted-triple-sumset-spectrum-over-z/tree/5f7049777ebdce1dc71f746a07b3a3818362a7ef/MathFruit/RestrictedSums"
+    relationship: builds-on
+    note: >-
+      The earlier Lean project proves the unrestricted triple spectrum. This
+      project reuses and adapts definitions and parts of its elementary interval
+      and lower-bound proofs for the four-fold development.
+  - id: "https://github.com/KnowledgeSense/math/blob/b95a52a54597e8b01c1a28486f2a9b29a3a54c58/preprints/Ordinary-and-Restricted-Sumset-Sizes-Beyond-a-Polynomial-Threshold-October-12-2026/lean/SumsetRanges/RestrictedMain.lean#L42"
+    relationship: other
+    note: >-
+      The prior Lean theorem SumsetRanges.restricted_range_eq overlaps the
+      unrestricted result for h = 4 and k ≥ 8^80. The mathematical construction
+      is credited in sources. The four-fold proof implements the construction in
+      its own Lean modules and proves the additional cases and block constraints.
+
+status:
+  scope: >-
+    The compared statements concern sums of exactly four distinct elements of
+    finite subsets of ℤ. They cover every m ≥ 1 and r ≥ 0 with m + r ≥ 4,
+    including r = 0 and blocks of length one or two. The prescribed block may
+    lie inside a longer consecutive run. The separate paper argument for a
+    linear long-block threshold is informal. The Python parent profiles and
+    locally generated k = 11 witness table are exploratory computations. Both
+    sorry counts apply to the solver development in Fourfold.lean and Fourfold/,
+    excluding the three deliberate theorem placeholders in Challenge.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+fidelity:
+  divergences: >-
+    The Lean statements express the spectrum as an existence equivalence at
+    each natural-number cardinality t. The structured upper bound is expressed
+    as weight r (block m), using the actual restricted-sumset cardinalities of
+    the block. The interval sum counts give the displayed formula for U_r(m),
+    with orders above m contributing zero. The Knowledge Sense overlap has the
+    large-size hypothesis k ≥ 8^80 at order four. This development treats every
+    k ≥ 4 over the integers and includes the prescribed-block constraint.
+
+proof_account: >-
+  The upper bound groups four-element subsets by their choice of points outside
+  the prescribed block. For existence, induction at fixed total size fills the
+  gap between the caps for successive block lengths. Moving one point gives
+  intermediate weighted counts, and separated unions with sets having an exact
+  deficit at order four supply the missing counts while preserving maximal
+  counts through order three in the deficit witnesses. The Lean kernel checks
+  856 short-block layers and exact restricted-sumset counts for 483 finite
+  deficit witnesses. The finite deficit argument covers budgets 17 through 2047.
+  For larger budgets, Lean encodes pairs of points in tagged rows and counts
+  collisions through quadruples of row indices with equal pair sums. The
+  unrestricted existence result follows from the three-point block case.
+  README.md records reproduction commands, including kernel replay with
+  leanchecker and separate exact-arithmetic Python certificate checks.
+
+automation:
+  methods:
+    - method: agent
+      models: ["codex/gpt-6.2-astra", "codex/gpt-6.2-sol"]
+      framework: "Pi Coding Agent"
+      tool_setup: >-
+        Pi subagents assisted with construction and proof development, finite
+        witness search, Lean formalization, verification, and literature review.
+        These model IDs appear in recorded four-fold subagent responses.
+    - method: agent
+      models: ["codex/gpt-6.2-sol"]
+      framework: "Pi Coding Agent"
+      tool_setup: >-
+        Pi subagents assisted with the Palomar source and statement audit, Lean
+        module and certificate packaging, and submission metadata. The recorded
+        packaging and audit session used this model ID.
+    - method: other
+      tool_setup: >-
+        Computer search supplied explicit witnesses. Lean 4 and Mathlib check
+        the proof and evaluate its finite certificates. Separate Python scripts
+        check recorded witnesses and finite coverage with exact arithmetic.
+  notes: >-
+    Secia Y. Ng directed the work. The recorded model IDs describe verified
+    sessions. Model usage across the entire development, elapsed time, and cost
+    have not been reconstructed.
+
+review:
+  status: agent-reviewed
+  reviewers: ["Pi Coding Agent subagents"]
+  notes: >-
+    Pi subagents reviewed the mathematical proof, literature, and submission
+    materials. Lean kernel checks and Python certificate checks provide separate
+    computational evidence. Human peer review and a Palomar review are unrecorded.
+    The targeted literature search documented on 29 November 2026 found no
+    earlier all-size result with these quantifiers. Priority remains unestablished.
+
+alignment:
+  namespace: "Fourfold"
+  statements:
+    - source: "README.md opening theorem and thresholds.md, exact spectrum with a prescribed block"
+      lean: "Fourfold.consecutive_spectrum_exact"
+      module: "Challenge"
+      status: proved
+      note: >-
+        Fourfold.ExactSpectrum proves the equivalence for a block starting at
+        any integer a, with upper bound weight r (block m) equal to U_r(m).
+    - source: "README.md opening corollary, full spectrum with three prescribed consecutive integers"
+      lean: "Fourfold.fourfold_spectrum_exact_with_three"
+      module: "Challenge"
+      status: proved
+      note: >-
+        Fourfold.ExactSpectrum proves the full interval from 4k − 15 through
+        binomial(k, 4) with {0,1,2} prescribed. Translation gives any prescribed
+        consecutive triple.
+    - source: "thresholds.md, unrestricted order-four case of Nathanson’s Problem 5 over ℤ"
+      lean: "Fourfold.fourfold_spectrum_exact"
+      module: "Challenge"
+      status: proved
+      note: >-
+        Fourfold.ExactSpectrum uses the witnesses containing {0,1,2} for
+        existence and proves the two general cardinality bounds for arbitrary
+        k-element integer sets.

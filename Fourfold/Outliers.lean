@@ -1,7 +1,11 @@
-import Fourfold.Spectrum
-import Fourfold.Weighted
-import Fourfold.TagProfile
-import Fourfold.Padding
+module
+
+public import Fourfold.Spectrum
+public import Fourfold.Weighted
+public import Fourfold.TagProfile
+public import Fourfold.Padding
+
+public section
 
 namespace Fourfold
 

@@ -136,11 +136,13 @@ def dispatch(r, certs, name, chunks):
 
 
 def write_module(r, certs, part=None):
-    if r >= 14 and part is None:
-        # Keep the largest kernel checks in separate modules to bound memory per process.
+    if r >= 13 and part is None:
+        # Split row 13 at a six-row check boundary near the middle of its source.
+        # Use smaller modules for the larger kernel checks at higher outlier counts.
+        rows_per_part = 42 if r == 13 else 12
         table_parts = []
-        for start in range(0, len(certs), 12):
-            subset = certs[start:start + 12]
+        for start in range(0, len(certs), rows_per_part):
+            subset = certs[start:start + rows_per_part]
             low = subset[0][0]
             write_module(r, subset, part=low)
             table_parts.append((f"SmallBlockPart{r}At{low}", f"layers{r}At{low}", subset[-1][0] + 1))
@@ -161,7 +163,7 @@ def write_module(r, certs, part=None):
     rewrite = ["  rw [Nat.add_sub_cancel' hlo] at hrow", "  exact hrow"] if part is not None else [
         "  simpa only [Nat.add_sub_cancel' hlo] using hrow"
     ]
-    rows_per_check = 6 if part is None else 1
+    rows_per_check = 6 if r <= 13 else 1
     for start in range(0, len(certs), rows_per_check):
         chunk = certs[start:start + rows_per_check]
         low = chunk[0][0]

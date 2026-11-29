@@ -1,4 +1,6 @@
-import Fourfold.SmallOutlierSpectra
+module
+
+public import Fourfold.SmallOutlierSpectra
 import Fourfold.Certificates.SmallBlockRows1
 import Fourfold.Certificates.SmallBlockRows2
 import Fourfold.Certificates.SmallBlockRows3
@@ -25,6 +27,8 @@ block. The certificates supply all targets above that cap and through the
 current physical cap. `smallBlockSpectra_of_finite` performs this induction
 and uses the long-block results from `smallBlockCutoff` onward.
 -/
+
+public section
 
 namespace Fourfold
 

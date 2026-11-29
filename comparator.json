@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Fourfold.ExactSpectrum",
+  "theorem_names": [
+    "Fourfold.consecutive_spectrum_exact",
+    "Fourfold.fourfold_spectrum_exact_with_three",
+    "Fourfold.fourfold_spectrum_exact"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
