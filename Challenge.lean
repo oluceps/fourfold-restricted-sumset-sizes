@@ -44,8 +44,9 @@ theorem consecutive_spectrum_exact (m r t : ℕ) (a : ℤ) (hm : 1 ≤ m) (hk : 
       4*(m+r)-15 ≤ t ∧ (t : ℤ) ≤ weight r (block m) := by
   sorry
 
-/-- Every count from $4k-15$ through $\binom{k}{4}$ is attained by a $k$-element
-integer set containing $\{0,1,2\}$. -/
+/-- The counts for $k$-element integer sets containing $\{0,1,2\}$ are exactly the
+integers from $4k-15$ through $\binom{k}{4}$, so every possible count is attained
+by such a set. -/
 theorem fourfold_spectrum_exact_with_three (k t : ℕ) (hk : 4 ≤ k) :
     (∃ A : Finset ℤ, A.card = k ∧ block 3 ⊆ A ∧ (sums 4 A).card = t) ↔
       4*k-15 ≤ t ∧ t ≤ k.choose 4 := by

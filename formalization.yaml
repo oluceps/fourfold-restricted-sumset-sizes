@@ -110,9 +110,13 @@ status:
     The compared statements concern sums of exactly four distinct elements of
     finite subsets of ℤ. They cover every m ≥ 1 and r ≥ 0 with m + r ≥ 4,
     including r = 0 and blocks of length one or two. The prescribed block may
-    lie inside a longer consecutive run. The separate paper argument for a
-    linear long-block threshold is informal. The Python parent profiles and
-    locally generated k = 11 witness table are exploratory computations. Both
+    lie inside a longer consecutive run. The corollaries of the paper in
+    paper/ (complements and small orders, other abelian groups, and longest
+    consecutive runs) are proved on paper only, apart from the partial cases
+    listed in its Section 10. The informal argument in outliers.md for a linear
+    long-block threshold is not used by the Lean proof. The Python parent
+    profiles and locally generated k = 11 witness table are exploratory
+    computations. Both
     sorry counts apply to the solver development in Fourfold.lean and Fourfold/,
     excluding the three deliberate theorem placeholders in Challenge.lean.
   sorry_count: 0
@@ -130,18 +134,31 @@ fidelity:
     k ≥ 4 over the integers and includes the prescribed-block constraint.
 
 proof_account: >-
-  The upper bound groups four-element subsets by their choice of points outside
-  the prescribed block. For existence, induction at fixed total size fills the
-  gap between the caps for successive block lengths. Moving one point gives
-  intermediate weighted counts, and separated unions with sets having an exact
-  deficit at order four supply the missing counts while preserving maximal
-  counts through order three in the deficit witnesses. The Lean kernel checks
-  856 short-block layers and exact restricted-sumset counts for 483 finite
-  deficit witnesses. The finite deficit argument covers budgets 17 through 2047.
-  For larger budgets, Lean encodes pairs of points in tagged rows and counts
-  collisions through quadruples of row indices with equal pair sums. The
-  unrestricted existence result follows from the three-point block case.
-  README.md records reproduction commands, including kernel replay with
+  The upper bound groups four-element subsets by the points they use outside
+  the prescribed block. For existence, an induction at fixed total size
+  k = m + r fills, for each block length m, the band of sizes above the cap for
+  a block of length m + 1 and up to the cap for length m. With r − 1 widely
+  separated padding points, a set consisting of the block and one moving point
+  v has a weighted four-sum count, which climbs through the band in steps of at
+  most 1 + binomial(r, 2) as v moves away from the block. Each target is
+  therefore such a count minus a deficit d ≤ binomial(r, 2), and the deficit is
+  produced in three ways. For r ≥ 18, the r − 1 points form a separated set
+  with pure order-four deficit d: full counts through order three and exactly
+  d coincidences among four-element sums. These sets come from 483 finite
+  witnesses for budgets 17 through 2047 and, for larger budgets, from paired
+  rows whose collisions correspond to quadruples of row indices with equal pair
+  sums. For m = 3 the set {0, 1, 2, 4} replaces the moving point, and for
+  m ≤ 2 the band is empty. For r ≤ 17 and long blocks (m ≥ 8 for r ≤ 3 and
+  m ≥ binomial(r, 2) + 3 for 5 ≤ r ≤ 17), one tuned point (r = 2, 3) or three
+  tuned points (r ≥ 5) create the deficit before the remaining padding; for
+  r = 1 no deficit is needed. For r = 4 and m ≥ 7, the Lean proof treats the
+  case directly: three moving negative points and one point on the right give
+  the sizes up to 26m − 37, and the moving point with three tuned points gives
+  the rest. The remaining 856 short-block layers are finite certificates
+  evaluated by the Lean kernel. The unrestricted theorem follows from the case
+  of the block {0, 1, 2} together with the general bounds 4k − 15 and
+  binomial(k, 4). The paper in paper/main.pdf gives the complete informal
+  proof. README.md records reproduction commands, including kernel replay with
   leanchecker and separate exact-arithmetic Python certificate checks.
 
 automation:
@@ -160,6 +177,13 @@ automation:
         Pi subagents assisted with the Palomar source and statement audit, Lean
         module and certificate packaging, and submission metadata. The recorded
         packaging and audit session used this model ID.
+    - method: agent
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude Code assisted with an independent build and kernel replay of the
+        development, the literature comparison, and drafting and reviewing the
+        paper and README.
     - method: other
       tool_setup: >-
         Computer search supplied explicit witnesses. Lean 4 and Mathlib check
@@ -172,10 +196,12 @@ automation:
 
 review:
   status: agent-reviewed
-  reviewers: ["Pi Coding Agent subagents"]
+  reviewers: ["Pi Coding Agent subagents", "Claude Code subagent"]
   notes: >-
     Pi subagents reviewed the mathematical proof, literature, and submission
-    materials. Lean kernel checks and Python certificate checks provide separate
+    materials. A Claude Code subagent reviewed the paper against the Lean
+    development, the certificate data, and the cited literature. Lean kernel
+    checks and Python certificate checks provide separate
     computational evidence. Human peer review and a Palomar review are unrecorded.
     The targeted literature search documented on 29 November 2026 found no
     earlier all-size result with these quantifiers. Priority remains unestablished.
@@ -183,14 +209,14 @@ review:
 alignment:
   namespace: "Fourfold"
   statements:
-    - source: "README.md opening theorem and thresholds.md, exact spectrum with a prescribed block"
+    - source: "paper/main.typ, Theorem 2, exact sizes with a prescribed block of consecutive integers"
       lean: "Fourfold.consecutive_spectrum_exact"
       module: "Challenge"
       status: proved
       note: >-
         Fourfold.ExactSpectrum proves the equivalence for a block starting at
         any integer a, with upper bound weight r (block m) equal to U_r(m).
-    - source: "README.md opening corollary, full spectrum with three prescribed consecutive integers"
+    - source: "paper/main.typ, Theorem 2 with m = 3, full interval with three prescribed consecutive integers"
       lean: "Fourfold.fourfold_spectrum_exact_with_three"
       module: "Challenge"
       status: proved
@@ -198,7 +224,7 @@ alignment:
         Fourfold.ExactSpectrum proves the full interval from 4k − 15 through
         binomial(k, 4) with {0,1,2} prescribed. Translation gives any prescribed
         consecutive triple.
-    - source: "thresholds.md, unrestricted order-four case of Nathanson’s Problem 5 over ℤ"
+    - source: "paper/main.typ, Theorem 1, unrestricted order-four case of Nathanson’s Problem 5 over ℤ"
       lean: "Fourfold.fourfold_spectrum_exact"
       module: "Challenge"
       status: proved
